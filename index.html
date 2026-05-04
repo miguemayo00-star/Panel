@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPTV PRO PANEL</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+body{margin:0;background:#0b0d12;color:#fff;font-family:Arial}
+#video{width:100%;height:40vh;background:#000}
+#top{padding:10px;background:#10131a}
+button{padding:10px;border:0;border-radius:8px;background:#00d2ff;color:#000;font-weight:bold}
+</style>
+</head>
+<body>
+
+<script>
+// LOGIN
+const USER="admin";
+const PASS="1234";
+let u=prompt("Usuario:");
+let p=prompt("Contraseña:");
+if(u!==USER || p!==PASS){
+ document.body.innerHTML="<h1 style='text-align:center'>Acceso denegado</h1>";
+}
+</script>
+
+<div id="top">
+<input id="src" style="width:70%" />
+<button id="btnLoad">Cargar</button>
+</div>
+
+<video id="video" controls autoplay></video>
+
+<script>
+const M3U_URL="http://bolsooscuro.com:80/get.php?username=AlbertoRu&password=o1RYGOeRbR&type=m3u_plus";
+
+window.addEventListener("load",()=>{
+ document.getElementById("src").value=M3U_URL;
+ setTimeout(()=>document.getElementById("btnLoad").click(),500);
+});
+
+document.getElementById("btnLoad").onclick=async ()=>{
+ let url=document.getElementById("src").value;
+ let res=await fetch(url);
+ let text=await res.text();
+
+ let lines=text.split("\n");
+ let stream=lines.find(l=>l.startsWith("http"));
+
+ if(stream){
+  play(stream);
+ }
+};
+
+function play(url){
+ let video=document.getElementById("video");
+
+ if(Hls.isSupported()){
+  let hls=new Hls();
+  hls.loadSource(url);
+  hls.attachMedia(video);
+ }else{
+  video.src=url;
+ }
+}
+
+</script>
+
+</body>
+</html>
